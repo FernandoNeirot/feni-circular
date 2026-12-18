@@ -1,15 +1,15 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { HydrationBoundary, QueryClient, dehydrate } from "@tanstack/react-query";
-import { productsQueryOptions } from "@/shared/queries/productos";
+import { connection } from "next/server";
+import { getCatalog } from "@/shared/lib/product-lookup";
 import { SearchContent } from "../buscar/SearchContent";
 import { SearchPageSkeleton } from "../buscar/SearchPageSkeleton";
 import { canonicalUrl, ogImageUrl } from "@/shared/configs/seo";
 
 export const metadata: Metadata = {
-  title: "Productos de Ropa Infantil Usada | Feni Circular",
+  title: "Catálogo de ropa infantil usada",
   description:
-    "Explorá productos de ropa infantil usada de excelente calidad. Filtrá por talle, color, marca y categoría.",
+    "Catálogo de ropa infantil usada en excelente estado. Filtrá por edad, categoría y género. Retiro en Avellaneda o envío a todo el país.",
   keywords: [
     "productos ropa infantil",
     "ropa infantil usada",
@@ -27,8 +27,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: canonicalUrl("/productos"),
-    title: "Productos de Ropa Infantil Usada | Feni Circular",
-    description: "Miles de prendas de ropa infantil de segunda mano con filtros avanzados",
+    title: "Catálogo de ropa infantil usada | FENI Circular",
+    description:
+      "Ropa infantil usada en excelente estado. Filtrá por edad, categoría y género.",
     images: [
       {
         url: ogImageUrl("/opengraph-image"),
@@ -41,15 +42,16 @@ export const metadata: Metadata = {
 };
 
 export default async function ProductsPage() {
-  const queryClient = new QueryClient();
-  await queryClient.prefetchQuery(productsQueryOptions);
+  const catalog = await getCatalog();
+  // Sin catálogo no se cachea una página vacía: se renderiza en cada request.
+  if (catalog.length === 0) await connection();
   const productsUrl = canonicalUrl("/productos");
   const productsJsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "Productos de Ropa Infantil Usada | Feni Circular",
+    name: "Catálogo de ropa infantil usada",
     description:
-      "Explorá ropa infantil usada de excelente calidad. Filtrá por talle, color, marca y categoría.",
+      "Ropa infantil usada en excelente estado. Filtrá por edad, categoría y género.",
     url: productsUrl,
     isPartOf: {
       "@type": "WebSite",
@@ -65,9 +67,7 @@ export default async function ProductsPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productsJsonLd) }}
       />
       <Suspense fallback={<SearchPageSkeleton />}>
-        <HydrationBoundary state={dehydrate(queryClient)}>
-          <SearchContent />
-        </HydrationBoundary>
+        <SearchContent initialProducts={catalog} />
       </Suspense>
     </>
   );

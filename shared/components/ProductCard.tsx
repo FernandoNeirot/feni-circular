@@ -12,6 +12,7 @@ import { useShare } from "@/shared/hooks/useShare";
 import { categorySkipsMeasurements } from "@/shared/lib/category-measurements";
 import { toast } from "sonner";
 import Image from "next/image";
+import { formatArs } from "@/shared/lib/format-price";
 
 interface ProductCardProps {
   product: Product;
@@ -136,10 +137,10 @@ export function ProductCard({
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-primary">${product.price}</span>
+                <span className="text-2xl font-bold text-primary">{formatArs(product.price)}</span>
                 {product.originalPrice && (
                   <span className="text-sm text-muted-foreground line-through">
-                    ${product.originalPrice}
+                    {formatArs(product.originalPrice)}
                   </span>
                 )}
               </div>

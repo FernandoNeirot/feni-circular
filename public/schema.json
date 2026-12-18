@@ -8,7 +8,7 @@
       "description": "Plataforma de ropa infantil usada de excelente calidad",
       "url": "https://fenicircular.com",
       "logo": "https://fenicircular.com/images/feni-logo.png",
-      "sameAs": ["https://wa.me/541133150864"],
+      "sameAs": ["https://www.instagram.com/fenicircular/"],
       "contactPoint": {
         "@type": "ContactPoint",
         "contactType": "Customer Service",
@@ -18,7 +18,8 @@
       "address": {
         "@type": "PostalAddress",
         "addressCountry": "AR",
-        "addressLocality": "CABA"
+        "addressLocality": "Villa Domínico, Avellaneda",
+        "addressRegion": "Buenos Aires"
       }
     },
     {

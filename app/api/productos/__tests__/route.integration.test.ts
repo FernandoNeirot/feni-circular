@@ -2,6 +2,7 @@
  * Integration tests for /api/productos (GET, POST).
  * Mocks Firebase Admin Firestore so no real DB is needed.
  */
+import type { NextRequest } from "next/server";
 import type { Product } from "@/shared/types/product";
 
 const mockProduct: Product = {
@@ -109,7 +110,7 @@ describe("POST /api/productos", () => {
       body: JSON.stringify(mockProduct),
     });
 
-    const res = await POST(req);
+    const res = await POST(req as unknown as NextRequest);
     const data = await res.json();
 
     expect(res.status).toBe(200);
@@ -136,7 +137,7 @@ describe("POST /api/productos", () => {
       body: JSON.stringify(mockProduct),
     });
 
-    const res = await POST(req);
+    const res = await POST(req as unknown as NextRequest);
     const data = await res.json();
 
     expect(res.status).toBe(500);

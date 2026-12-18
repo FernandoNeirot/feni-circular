@@ -7,7 +7,7 @@ export function SearchPageSkeleton() {
         aria-busy="true"
         aria-label="Cargando catálogo"
       >
-        <h1 className="sr-only">Buscar ropa infantil</h1>
+        <h1 className="sr-only">Catálogo de ropa infantil usada</h1>
         <div className="mb-8">
           <div
             className="relative max-w-2xl mx-auto h-14 rounded-full bg-muted/80 border-2 border-transparent"

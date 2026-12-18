@@ -13,8 +13,15 @@ const BASE_URL =
 
 export const SITE_NAME = "FENI Circular";
 export const SITE_DESCRIPTION =
-  "Descubrí ropa infantil circular en excelente estado, con precios accesibles y prendas únicas. Comprá fácil por WhatsApp en FENI Circular y recibí en todo Argentina.";
+  "Ropa circular infantil en Avellaneda: prendas usadas en excelente estado y con medidas reales. Retiro en Villa Domínico o envío a todo el país.";
+export const HOME_TITLE = "Ropa circular infantil en Avellaneda | FENI Circular";
 export const SITE_KEYWORDS = [
+  "ropa circular Avellaneda",
+  "ropa infantil Avellaneda",
+  "ropa niños Avellaneda",
+  "ropa niñas Avellaneda",
+  "ropa niños usada",
+  "ropa niñas usada",
   "Ropa Infantil Circular",
   "ropa infantil usada",
   "ropa infantil segunda mano",
@@ -55,4 +62,44 @@ export const DEFAULT_OG_IMAGE = "/opengraph-image";
 export function ogImageUrl(pathOrUrl: string): string {
   if (pathOrUrl.startsWith("http")) return pathOrUrl;
   return canonicalUrl(pathOrUrl.startsWith("/") ? pathOrUrl : `/${pathOrUrl}`);
+}
+
+/** Zona donde se retira en persona (con cita previa). No hay dirección pública. */
+export const LOCAL_AREA = {
+  locality: "Villa Domínico",
+  city: "Avellaneda",
+  region: "Buenos Aires",
+  country: "AR",
+} as const;
+
+export const SITE_PHONE = "+54-11-3315-0864";
+
+/** Datos estructurados de negocio local (ClothingStore) para Avellaneda. Sin dirección de calle: se atiende con cita previa. */
+export function localBusinessJsonLd() {
+  const base = getBaseUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "ClothingStore",
+    "@id": `${base}/#localbusiness`,
+    name: SITE_NAME,
+    url: base,
+    image: ogImageUrl("/opengraph-image"),
+    logo: `${base}/images/feni-logo.png`,
+    telephone: SITE_PHONE,
+    description:
+      "Tienda de ropa infantil circular en Avellaneda: ropa usada de niños y niñas en excelente estado. Retiro con cita previa en Villa Domínico y envíos a todo el país.",
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: `${LOCAL_AREA.locality}, ${LOCAL_AREA.city}`,
+      addressRegion: LOCAL_AREA.region,
+      addressCountry: LOCAL_AREA.country,
+    },
+    areaServed: [
+      { "@type": "City", name: "Avellaneda" },
+      { "@type": "Place", name: "Villa Domínico" },
+      { "@type": "AdministrativeArea", name: "Gran Buenos Aires" },
+      { "@type": "Country", name: "Argentina" },
+    ],
+    sameAs: ["https://www.instagram.com/fenicircular/"],
+  };
 }

@@ -10,7 +10,7 @@ import { WhatsAppFloatButton } from "@/shared/components/WhatsAppFloatButton";
 import { WhatsAppVisibilityProvider } from "@/shared/components/WhatsAppVisibilityContext";
 import { ScrollToTop } from "@/shared/components/ScrollToTop";
 import { Analytics } from "@vercel/analytics/next"
-import { ogImageUrl } from "@/shared/configs/seo";
+import { HOME_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS, ogImageUrl } from "@/shared/configs/seo";
 
 /** Una sola fuente variable (menos solicitudes bloqueantes que 4 pesos estáticos). */
 const quicksand = Quicksand({
@@ -26,6 +26,10 @@ const googleSiteVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?
 const mainNavLinks = [
   { name: "Inicio", url: `${baseUrl}/` },
   { name: "Productos", url: `${baseUrl}/productos` },
+  { name: "Ropa de niñas", url: `${baseUrl}/ropa-ninas` },
+  { name: "Ropa de niños", url: `${baseUrl}/ropa-ninos` },
+  { name: "Ropa infantil en Avellaneda", url: `${baseUrl}/ropa-infantil-avellaneda` },
+  { name: "Ropa circular en Avellaneda", url: `${baseUrl}/ropa-circular-avellaneda` },
   { name: "Cómo funciona", url: `${baseUrl}/como-funciona-feni` },
   { name: "Vendé con nosotros", url: `${baseUrl}/vende-con-nosotros` },
   { name: "Preguntas frecuentes", url: `${baseUrl}/preguntas-frecuentes` },
@@ -33,36 +37,18 @@ const mainNavLinks = [
 
 export const metadata: Metadata = {
   title: {
-    default: "FENI Circular - Ropa Infantil Circular",
+    default: HOME_TITLE,
     template: "%s | FENI Circular",
   },
-  description:
-    "Ropa Infantil Circular de excelente calidad. Compra ropa de segunda mano para niñas y niños. Vende o consigna ropa infantil en FENI Circular. Envíos con Correo Argentino.",
-  keywords: [
-    "FENI Circular",
-    "feni circular",
-    "ropa infantil usada",
-    "ropa infantil segunda mano",
-    "ropa niños usado",
-    "ropa infantil circular",
-    "economía circular",
-    "ropa infantil sostenible",
-    "consignación ropa infantil",
-    "vender ropa infantil",
-    "ropa usada Argentina",
-    "CABA",
-  ],
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
   metadataBase: new URL(baseUrl),
-  alternates: {
-    canonical: baseUrl,
-  },
   openGraph: {
     type: "website",
     locale: "es_AR",
     url: baseUrl,
-    title: "Ropa Infantil Circular | FENI Circular",
-    description:
-      "Plataforma de Ropa Infantil Circular. Segunda vida, calidad excepcional. Compra y vende con nosotros.",
+    title: HOME_TITLE,
+    description: SITE_DESCRIPTION,
     siteName: "FENI Circular",
     images: [
       {
@@ -75,8 +61,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ropa Infantil Circular | FENI Circular",
-    description: "Ropa Infantil Circular de excelente calidad en Argentina.",
+    title: HOME_TITLE,
+    description: SITE_DESCRIPTION,
     images: [ogImageUrl("/opengraph-image")],
   },
   robots: {
@@ -131,17 +117,17 @@ export default function RootLayout({
               logo: `${baseUrl}/images/feni-logo.png`,
               image: ogImageUrl("/opengraph-image"),
               description: "Plataforma de Ropa Infantil Circular de excelente calidad.",
-              sameAs: ["https://www.instagram.com/fenicircular/", "https://wa.me/541133150864"],
+              sameAs: ["https://www.instagram.com/fenicircular/"],
               slogan: "Ropa infantil circular de excelente calidad",
               contactPoint: {
                 "@type": "ContactPoint",
                 contactType: "Customer Service",
                 telephone: "+54-11-3315-0864",
               },
-              areaServed: {
-                "@type": "Country",
-                name: "AR",
-              },
+              areaServed: [
+                { "@type": "City", name: "Avellaneda" },
+                { "@type": "Country", name: "AR" },
+              ],
             }),
           }}
         />

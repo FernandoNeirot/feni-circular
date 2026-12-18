@@ -17,16 +17,22 @@ import {
 import { SiteFooter } from "@/shared/components/SiteFooter";
 import { productsQueryOptions } from "@/shared/queries/productos";
 import { whatsappNumber } from "@/shared/configs/whatsapp";
+import type { Product } from "@/shared/types/product";
 
-export function SearchContent() {
+export function SearchContent({ initialProducts }: { initialProducts?: Product[] }) {
   const searchParams = useSearchParams();
-  const { data: products = [], isPending } = useQuery(productsQueryOptions);
+  const { data: products = [], isPending } = useQuery({
+    ...productsQueryOptions,
+    initialData: initialProducts?.length ? initialProducts : undefined,
+  });
   const paramsKey = searchParams.toString();
   const qFromUrl = searchParams.get("q") || "";
   const ageFromUrl = searchParams.get("ageRange") || "all";
+  const genderParam = searchParams.get("gender");
+  const genderFromUrl = genderParam && ["niña", "niño", "unisex"].includes(genderParam) ? genderParam : "all";
   const [query, setQuery] = useState(qFromUrl);
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedGender, setSelectedGender] = useState("all");
+  const [selectedGender, setSelectedGender] = useState(genderFromUrl);
   const [selectedAgeRange, setSelectedAgeRange] = useState(ageFromUrl);
   const [prevParamsKey, setPrevParamsKey] = useState(paramsKey);
 
@@ -35,6 +41,7 @@ export function SearchContent() {
     setPrevParamsKey(paramsKey);
     setQuery(qFromUrl);
     setSelectedAgeRange(ageFromUrl);
+    setSelectedGender(genderFromUrl);
   }
   const [sortBy, setSortBy] = useState("relevance");
   const [showFilters, setShowFilters] = useState(false);
@@ -132,11 +139,16 @@ export function SearchContent() {
     } else {
       params.delete("ageRange");
     }
+    if (selectedGender !== "all") {
+      params.set("gender", selectedGender);
+    } else {
+      params.delete("gender");
+    }
     const newUrl = params.toString()
       ? `${window.location.pathname}?${params.toString()}`
       : window.location.pathname;
     window.history.replaceState(null, "", newUrl);
-  }, [selectedAgeRange, searchParams]);
+  }, [selectedAgeRange, selectedGender, searchParams]);
 
   const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
     `hola, te queria consultar por la ropa de FENI\n${process.env.NEXT_PUBLIC_BASE_URL ?? ""}`
@@ -148,7 +160,9 @@ export function SearchContent() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-muted/30 to-background">
       <main className="max-w-7xl mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold text-center sm:text-left mb-6">Buscá en el catálogo</h1>
+        <h1 className="text-2xl font-bold text-center sm:text-left mb-6">
+          Catálogo de ropa infantil usada
+        </h1>
         <div className="mb-8">
           <div className="relative max-w-2xl mx-auto">
             <label htmlFor="search-catalog" className="sr-only">

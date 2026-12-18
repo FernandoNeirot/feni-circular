@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { getCatalog } from "@/shared/lib/product-lookup";
 import Pageclient from "./page.client";
 import {
+  HOME_TITLE,
+  localBusinessJsonLd,
   SITE_NAME,
   SITE_DESCRIPTION,
   SITE_KEYWORDS,
@@ -13,10 +17,7 @@ import {
 const OG_IMAGE = "/opengraph-image";
 
 export const metadata: Metadata = {
-  title: {
-    default: `${SITE_NAME} - Ropa Infantil Circular`,
-    template: `%s | ${SITE_NAME}`,
-  },
+  title: { absolute: HOME_TITLE },
   description: SITE_DESCRIPTION,
   keywords: SITE_KEYWORDS,
   authors: [{ name: SITE_NAME }],
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
     locale: LOCALE,
     url: canonicalUrl("/"),
     siteName: SITE_NAME,
-    title: `${SITE_NAME} - Ropa Infantil Circular`,
+    title: HOME_TITLE,
     description: SITE_DESCRIPTION,
     images: [
       {
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} - Ropa Infantil Circular`,
+    title: HOME_TITLE,
     description: SITE_DESCRIPTION,
     images: [ogImageUrl(OG_IMAGE)],
     creator: TWITTER_HANDLE,
@@ -72,11 +73,14 @@ const testimonials = [
 ];
 
 export default async function Home() {
+  const catalog = await getCatalog();
+  // Sin catálogo no se cachea la home como estática: se renderiza en cada request.
+  if (catalog.length === 0) await connection();
   const homeUrl = canonicalUrl("/");
   const homeJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    name: `${SITE_NAME} - Ropa Infantil Circular`,
+    name: HOME_TITLE,
     description: SITE_DESCRIPTION,
     url: homeUrl,
     inLanguage: LOCALE,
@@ -85,8 +89,12 @@ export default async function Home() {
   return (
     <div className="min-h-screen bg-linear-to-b from-background via-muted/30 to-background">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd()) }}
+      />
       <main>
-        <Pageclient testimonials={testimonials} />
+        <Pageclient testimonials={testimonials} initialProducts={catalog} />
       </main>
     </div>
   );

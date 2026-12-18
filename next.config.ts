@@ -9,7 +9,8 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-    unoptimized: true,
+    formats: ["image/avif", "image/webp"],
+    qualities: [60, 75],
     remotePatterns: [
       {
         protocol: "https",

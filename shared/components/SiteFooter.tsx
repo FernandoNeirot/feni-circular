@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LANDING_LINKS } from "@/shared/configs/landings";
 
 type SiteFooterProps = {
   whatsappHref: string;
@@ -14,12 +15,16 @@ export function SiteFooter({ whatsappHref }: SiteFooterProps) {
             <p className="text-sm text-muted-foreground">
               Ropa infantil circular de excelente calidad.
             </p>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Villa Domínico, Avellaneda · Retiro con cita previa · Envíos a todo el país
+            </p>
           </div>
           <div>
             <p className="font-semibold mb-3 text-foreground">Navegación</p>
             <div className="flex flex-col gap-2">
               {[
                 { label: "Productos", href: "/productos" },
+                ...LANDING_LINKS.map((l) => ({ label: l.label, href: l.href })),
                 { label: "¿Cómo funciona?", href: "/como-funciona-feni" },
                 { label: "Vendé con nosotros", href: "/vende-con-nosotros" },
                 { label: "Preguntas frecuentes", href: "/preguntas-frecuentes" },
@@ -52,7 +57,7 @@ export function SiteFooter({ whatsappHref }: SiteFooterProps) {
         </div>
         <div className="border-t pt-6 text-center">
           <p className="text-sm text-muted-foreground">
-            © 2025 FENI. Todos los derechos reservados.
+            © {new Date().getFullYear()} FENI. Todos los derechos reservados.
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
             Desarrollado por{" "}

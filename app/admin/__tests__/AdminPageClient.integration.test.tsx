@@ -104,7 +104,7 @@ describe("AdminPageClient integration", () => {
   });
 
   it("shows product name when initial products provided", () => {
-    const productWithId = { ...mockProduct, id: "prod-1" };
+    const productWithId = { ...mockProduct, id: "prod-1" } as unknown as Product;
     renderAdmin([], [productWithId]);
     const trigger = screen.getByText("Productos").closest("button");
     if (trigger) fireEvent.click(trigger);
@@ -143,7 +143,7 @@ describe("AdminPageClient integration", () => {
   });
 
   it("calls deleteProduct when confirming product delete", async () => {
-    const productWithId = { ...mockProduct, id: "prod-1" };
+    const productWithId = { ...mockProduct, id: "prod-1" } as unknown as Product;
     renderAdmin([], [productWithId]);
     const trigger = screen.getByText("Productos").closest("button");
     if (trigger) fireEvent.click(trigger);

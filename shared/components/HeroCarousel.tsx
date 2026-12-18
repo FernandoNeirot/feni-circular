@@ -36,7 +36,7 @@ export function HeroCarousel() {
           <Image
             key={src}
             src={src}
-            alt={`Slide ${index + 1}`}
+            alt="Ropa infantil circular de FENI Circular, Avellaneda"
             fill
             className={`object-cover transition-[opacity,transform] duration-1000 ease-out ${
               index === currentIndex ? "opacity-100 scale-100 z-10" : "opacity-0 scale-105 z-0"
@@ -53,6 +53,15 @@ export function HeroCarousel() {
 
       <div className="absolute inset-0 z-10 flex items-end justify-center pb-10 pointer-events-none">
         <div className="pointer-events-auto max-w-3xl px-6 text-center space-y-5 md:space-y-6">
+          <div className="space-y-2 text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.55)]">
+            <h1 className="text-3xl md:text-5xl font-bold leading-tight">
+              Ropa circular infantil en Avellaneda
+            </h1>
+            <p className="text-base md:text-xl font-medium">
+              Prendas usadas en excelente estado, con medidas reales. Retiro en Villa Domínico o
+              envío a todo el país.
+            </p>
+          </div>
           <Button
             size="lg"
             variant="default"

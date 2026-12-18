@@ -18,7 +18,7 @@ import { whatsappNumber } from "@/shared/configs/whatsapp";
 import { canonicalUrl, ogImageUrl, SITE_NAME } from "@/shared/configs/seo";
 
 export const metadata: Metadata = {
-  title: `Cómo Funciona FENI | ${SITE_NAME}`,
+  title: "Cómo funciona la ropa circular de FENI",
   description:
     "Conocé cómo funciona FENI Circular: inspección, higienización, medición real y publicación de ropa infantil circular de calidad.",
   keywords: [

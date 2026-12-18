@@ -2,6 +2,7 @@
  * Integration tests for /api/clients (GET, POST).
  * Mocks Firebase Admin Firestore.
  */
+import type { NextRequest } from "next/server";
 import type { Client } from "@/shared/types/client";
 
 const mockClientData: Omit<Client, "id"> = {
@@ -93,7 +94,7 @@ describe("POST /api/clients", () => {
       body: JSON.stringify(mockClientData),
     });
 
-    const res = await POST(req);
+    const res = await POST(req as unknown as NextRequest);
     const data = await res.json();
 
     expect(res.status).toBe(200);
@@ -112,7 +113,7 @@ describe("POST /api/clients", () => {
       body: JSON.stringify(mockClientData),
     });
 
-    const res = await POST(req);
+    const res = await POST(req as unknown as NextRequest);
     const data = await res.json();
 
     expect(res.status).toBe(500);

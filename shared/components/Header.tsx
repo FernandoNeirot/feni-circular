@@ -35,6 +35,8 @@ const SUGGESTION_LIMIT = 4;
 const navLinks = [
   { label: "Inicio", href: "/" },
   { label: "Productos", href: "/productos" },
+  { label: "Niñas", href: "/ropa-ninas" },
+  { label: "Niños", href: "/ropa-ninos" },
   { label: "¿Cómo funciona?", href: "/como-funciona-feni" },
   { label: "Vendé con nosotros", href: "/vende-con-nosotros" },
   { label: "Preguntas frecuentes", href: "/preguntas-frecuentes" },

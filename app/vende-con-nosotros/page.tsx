@@ -3,7 +3,7 @@ import SellWithUsPageClient from "./page.client";
 import { canonicalUrl, ogImageUrl, SITE_NAME } from "@/shared/configs/seo";
 
 export const metadata: Metadata = {
-  title: `Vendé con Nosotros | ${SITE_NAME}`,
+  title: "Vendé o consigná ropa infantil en Avellaneda",
   description:
     "Vendé o consigná ropa infantil en FENI Circular. Completá el formulario y coordinamos por WhatsApp.",
   keywords: [

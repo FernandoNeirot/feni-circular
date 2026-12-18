@@ -3,7 +3,7 @@ import FAQPageClient from "./page.client";
 import { canonicalUrl, ogImageUrl, SITE_NAME } from "@/shared/configs/seo";
 
 export const metadata: Metadata = {
-  title: `Preguntas Frecuentes | ${SITE_NAME}`,
+  title: "Preguntas frecuentes sobre compras y envíos",
   description:
     "Respuestas sobre compras, envíos, cambios, calidad de prendas y cómo vender con FENI Circular.",
   keywords: [

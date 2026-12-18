@@ -8,11 +8,14 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { useFavorites } from "@/shared/components/favorites-provider";
 import { productsQueryOptions } from "@/shared/queries/productos";
-import { Droplets, Heart, Instagram, Leaf, Recycle, Star } from "lucide-react";
+import Link from "next/link";
+import { Droplets, Heart, Instagram, Leaf, MapPin, Recycle, Star } from "lucide-react";
 import { SiteFooter } from "@/shared/components/SiteFooter";
 import { whatsappNumber } from "@/shared/configs/whatsapp";
 
 interface PageclientProps {
+  /** Catálogo leído en el servidor: así el HTML inicial ya trae los productos. */
+  initialProducts?: Product[];
   testimonials: {
     name: string;
     text: string;
@@ -121,9 +124,12 @@ function createdAtMs(p: Product): number {
   return Number.isFinite(t) ? t : 0;
 }
 
-const Pageclient = ({ testimonials }: PageclientProps) => {
+const Pageclient = ({ testimonials, initialProducts }: PageclientProps) => {
   const { favoriteIds } = useFavorites();
-  const { data: products = [] } = useQuery(productsQueryOptions);
+  const { data: products = [] } = useQuery({
+    ...productsQueryOptions,
+    initialData: initialProducts?.length ? initialProducts : undefined,
+  });
 
   const featuredProducts = useMemo(() => {
     const pool = products.filter((p) => p.featured);
@@ -159,23 +165,23 @@ const Pageclient = ({ testimonials }: PageclientProps) => {
   return (
     <>
       <HeroCarousel />
-      <RevealOnScroll as="section" className="py-16 px-4 md:px-8" delayMs={80} revealOnMount>
+      <RevealOnScroll as="section" className="py-16 px-4 md:px-8" delayMs={0} revealOnMount>
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
-          <RevealOnScroll className="text-center space-y-3" delayMs={320} revealOnMount>
+          <RevealOnScroll className="text-center space-y-3" delayMs={0} revealOnMount>
             <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
               <Leaf className="h-8 w-8 text-primary" />
             </div>
             <h2 className="font-semibold text-lg">Sostenible</h2>
             <p className="text-sm text-foreground">Dale una segunda vida a la ropa infantil</p>
           </RevealOnScroll>
-          <RevealOnScroll className="text-center space-y-3" delayMs={600} revealOnMount>
+          <RevealOnScroll className="text-center space-y-3" delayMs={80} revealOnMount>
             <div className="mx-auto w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center">
               <Recycle className="h-8 w-8 text-secondary" />
             </div>
             <h2 className="font-semibold text-lg">Calidad Garantizada</h2>
             <p className="text-sm text-foreground">Todas las prendas están en excelente estado</p>
           </RevealOnScroll>
-          <RevealOnScroll className="text-center space-y-3" delayMs={1000} revealOnMount>
+          <RevealOnScroll className="text-center space-y-3" delayMs={160} revealOnMount>
             <div className="mx-auto w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center">
               <Heart className="h-8 w-8 text-accent" />
             </div>
@@ -184,6 +190,33 @@ const Pageclient = ({ testimonials }: PageclientProps) => {
           </RevealOnScroll>
         </div>
       </RevealOnScroll>
+      <section aria-labelledby="home-categories" className="px-4 md:px-8 pb-4">
+        <div className="max-w-5xl mx-auto space-y-6">
+          <h2 id="home-categories" className="text-2xl md:text-3xl font-bold text-center">
+            Comprá por categoría
+          </h2>
+          <ul className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+            {[
+              { href: "/ropa-ninas", label: "Ropa de niñas", emoji: "👧" },
+              { href: "/ropa-ninos", label: "Ropa de niños", emoji: "👦" },
+              { href: "/ropa-infantil-avellaneda", label: "Ropa infantil en Avellaneda", emoji: "📍" },
+              { href: "/ropa-circular-avellaneda", label: "Ropa circular en Avellaneda", emoji: "♻️" },
+            ].map((c) => (
+              <li key={c.href}>
+                <Link
+                  href={c.href}
+                  className="flex h-full min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border-2 bg-card p-4 text-center font-semibold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span aria-hidden className="text-2xl">
+                    {c.emoji}
+                  </span>
+                  {c.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
       <ProductGrid
         title="📦 Recién Llegados"
         products={recentlyArrivedProducts}
@@ -253,6 +286,29 @@ const Pageclient = ({ testimonials }: PageclientProps) => {
         </div>
       </RevealOnScroll>
       <ProductGrid title="🔥 Favoritos de Mamá y Papá" products={trendingProducts} />
+      <section aria-labelledby="home-local" className="py-12 px-4 md:px-8">
+        <div className="max-w-4xl mx-auto rounded-3xl border bg-card p-8 md:p-10 space-y-4">
+          <div className="flex items-center gap-3">
+            <MapPin className="h-6 w-6 text-primary" aria-hidden />
+            <h2 id="home-local" className="text-2xl font-bold text-foreground">
+              Ropa circular en Avellaneda
+            </h2>
+          </div>
+          <p className="text-foreground/80">
+            FENI Circular es una tienda de ropa infantil usada con base en Villa Domínico,
+            Avellaneda. Si vivís cerca, podés retirar tu compra con cita previa y pagar en efectivo;
+            si no, enviamos a todo el país con Correo Argentino.
+          </p>
+          <p className="text-foreground/80">
+            ¿Tenés ropa de tus hijos que ya no usan? También la recibimos para venderla o
+            consignarla.{" "}
+            <Link href="/vende-con-nosotros" className="text-primary font-medium hover:underline">
+              Mirá cómo vender con nosotros
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
       {favoriteProducts.length >= 1 && (
         <ProductGrid title="❤️ Mis favoritos" products={favoriteProducts} />
       )}

@@ -1,9 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { MessageCircle } from "lucide-react";
 import { useContext } from "react";
 import { WhatsAppVisibilityContext } from "@/shared/components/WhatsAppVisibilityContext";
+import { WhatsAppIcon } from "@/shared/components/WhatsAppIcon";
 import { whatsappNumber } from "@/shared/configs/whatsapp";
 
 const BASE_MESSAGE = "Hola, queria hacerte unas consultas por las prendas de Feni";
@@ -35,7 +35,7 @@ export function WhatsAppFloatButton() {
       className="fixed right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bottom-[max(6rem,calc(env(safe-area-inset-bottom)+5rem))] bg-[#25D366] text-white shadow-lg transition-all hover:scale-110 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-[#25D366]/50"
       aria-label="Contactar por WhatsApp"
     >
-      <MessageCircle className="h-7 w-7" strokeWidth={2} aria-hidden />
+      <WhatsAppIcon className="h-8 w-8" />
     </a>
   );
 }

@@ -93,6 +93,19 @@ export async function getAllProducts(): Promise<Product[] | null> {
   }
 }
 
+/** Catálogo público sin caché: solo para confirmar que un producto no existe antes de devolver 404. */
+export async function getAllProductsFresh(): Promise<Product[] | null> {
+  try {
+    const res = await fetch(`${getApiBase()}/api/productos`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return Array.isArray(data) ? data : null;
+  } catch (err) {
+    console.error("[getAllProductsFresh]", err);
+    return null;
+  }
+}
+
 /** Listado completo para admin (Firestore). */
 export async function getAllProductsAdmin(): Promise<(Product & { id: string })[] | null> {
   try {
