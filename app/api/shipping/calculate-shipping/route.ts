@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
 
     // Transformar respuesta
     const shippingOptions: ShippingOption[] = (response.tarifas || []).map((tarifa) => ({
-      service: tarifa.servicio as any,
+      service: tarifa.servicio as ShippingOption["service"],
       price: tarifa.tarifa,
       deliveryDays: tarifa.plazoEntrega,
       description: tarifa.descripcion,

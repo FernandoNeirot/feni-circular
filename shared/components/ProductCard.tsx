@@ -63,9 +63,9 @@ export function ProductCard({
   };
 
   return (
-    <Link href={`/producto/${product.slug || product.id}`} prefetch={linkPrefetch}>
+    <>
       <Card
-        className={`group overflow-hidden border-2 border-b-fuchsia-100 hover:border-primary transition-all duration-300 hover:shadow-lg cursor-pointer ${isSoldOut ? "opacity-70" : ""}`}
+        className={`group relative overflow-hidden border-2 border-b-fuchsia-100 hover:border-primary focus-within:border-primary transition-all duration-300 hover:shadow-lg ${isSoldOut ? "opacity-70" : ""}`}
       >
         <CardContent className="p-0">
           <div className="relative overflow-hidden aspect-square bg-muted">
@@ -85,23 +85,18 @@ export function ProductCard({
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
               priority={imagePriority}
               fetchPriority={imagePriority ? "high" : "low"}
-              className={`w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ${isSoldOut ? "grayscale" : ""}`}
+              className={`w-full h-full object-cover md:group-hover:scale-105 transition-transform duration-500 ${isSoldOut ? "grayscale" : ""}`}
             />
             {isSoldOut ? null : (
               <Badge className="absolute top-3 left-3 bg-info">{product.condition}</Badge>
             )}
-            {product.brand && (
-              <Badge variant="outline" className="absolute top-3 right-3 bg-background/80 text-xs">
-                {product.brand}
-              </Badge>
-            )}
-            <div className="absolute bottom-3 right-3 flex gap-1.5 z-10">
+            <div className="absolute bottom-3 right-3 flex gap-1.5 z-20">
               {!isSoldOut && (
                 <Button
                   type="button"
                   size="icon"
                   variant="secondary"
-                  className="h-9 w-9 rounded-full bg-background/90 hover:bg-background shadow-md"
+                  className="h-10 w-10 rounded-full bg-background/90 hover:bg-background shadow-md"
                   aria-label={isFavorite(product.id) ? "Quitar de favoritos" : "Agregar a favoritos"}
                   onClick={handleLike}
                 >
@@ -114,7 +109,7 @@ export function ProductCard({
                 type="button"
                 size="icon"
                 variant="secondary"
-                className="h-9 w-9 rounded-full bg-background/90 hover:bg-background shadow-md"
+                className="h-10 w-10 rounded-full bg-background/90 hover:bg-background shadow-md"
                 aria-label="Compartir"
                 onClick={handleShare}
               >
@@ -124,7 +119,15 @@ export function ProductCard({
           </div>
           <div className="p-4 space-y-3">
             <div>
-              <h3 className="font-semibold text-lg line-clamp-1">{product.name}</h3>
+              <h3 className="font-semibold text-lg line-clamp-2 leading-snug">
+                <Link
+                  href={`/producto/${product.slug || product.id}`}
+                  prefetch={linkPrefetch}
+                  className="after:absolute after:inset-0 after:z-10 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+                >
+                  {product.name}
+                </Link>
+              </h3>
               <p className="text-xs text-muted-foreground">
                 {product.brand} · Talle: {product.size}
                 {!categorySkipsMeasurements(product.category) && (
@@ -161,7 +164,7 @@ export function ProductCard({
                     addToCart(product);
                   }}
                   variant={isInCart ? "outline" : "default"}
-                  className="gap-2"
+                  className="relative z-20 gap-2"
                 >
                   {isInCart ? <Trash2 className="h-4 w-4" /> : <ShoppingCart className="h-4 w-4" />}
                   {isInCart ? "Quitar" : "Agregar"}
@@ -171,6 +174,6 @@ export function ProductCard({
           </div>
         </CardContent>
       </Card>
-    </Link>
+    </>
   );
 }

@@ -10,7 +10,7 @@ const PEM_END = "-----END PRIVATE KEY-----";
  * Reconstruye el PEM con líneas de 64 caracteres.
  */
 function normalizePrivateKey(key: string): string {
-  let out = key
+  const out = key
     .replace(/\\\\n/g, "\\n")
     .replace(/\\n/g, "\n")
     .replace(/\r\n/g, "\n")

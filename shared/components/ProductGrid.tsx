@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ProductCard } from "./ProductCard";
 import { Button } from "@/shared/components/ui/button";
 import { ArrowRight } from "lucide-react";
+import type { ReactNode } from "react";
 import type { Product } from "@/shared/types/product";
 
 interface ProductGridProps {
@@ -15,6 +16,8 @@ interface ProductGridProps {
   sortSoldLast?: boolean;
   /** Cantidad de cards a priorizar para carga de imagen en el viewport inicial. */
   priorityImageCount?: number;
+  /** Contenido opcional bajo el encabezado (p. ej. pestañas de filtro). */
+  controls?: ReactNode;
 }
 
 export function ProductGrid({
@@ -23,6 +26,7 @@ export function ProductGrid({
   seeAllHref = "/productos",
   sortSoldLast = false,
   priorityImageCount = 0,
+  controls,
 }: ProductGridProps) {
   if (products.length === 0) return null;
   const productsOrdered = sortSoldLast
@@ -30,8 +34,8 @@ export function ProductGrid({
     : products;
   return (
     <section className="py-12 px-4 md:px-8">
-      <div className="flex items-center justify-between max-w-7xl mx-auto mb-8">
-        <h2 className="text-3xl md:text-4xl font-bold">{title}</h2>
+      <div className={`flex items-center justify-between max-w-7xl mx-auto ${controls ? "mb-4" : "mb-8"}`}>
+        <h2 className="text-2xl md:text-4xl font-bold">{title}</h2>
         <Button variant="ghost" asChild className="gap-2 text-primary rounded-full">
           <Link href={seeAllHref}>
             Ver todo
@@ -39,6 +43,7 @@ export function ProductGrid({
           </Link>
         </Button>
       </div>
+      {controls && <div className="max-w-7xl mx-auto mb-6">{controls}</div>}
       <div className="w-full max-w-7xl -mx-4 px-4 sm:mx-auto sm:px-0">
         <ul
           role="list"

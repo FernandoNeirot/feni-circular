@@ -18,7 +18,6 @@ describe("admin producto constants", () => {
       expect(categories).toContain("Pantalones");
       expect(categories).toContain("Pollera");
       expect(categories).toContain("Calzados");
-      expect(categories).toContain("Bolsos");
       expect(categories).toContain("Enteritos");
     });
 

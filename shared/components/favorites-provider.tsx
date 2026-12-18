@@ -39,8 +39,11 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
+    // Leer localStorage recién tras hidratar evita desajustes entre servidor y cliente.
+    /* eslint-disable react-hooks/set-state-in-effect */
     setFavoriteIds(loadFavoritesFromStorage());
     setIsHydrated(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
   useEffect(() => {

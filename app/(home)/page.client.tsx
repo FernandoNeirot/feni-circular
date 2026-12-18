@@ -1,15 +1,31 @@
 "use client";
-import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { Product } from "@/shared/types/product";
 import { useQuery } from "@tanstack/react-query";
 import { HeroCarousel } from "@/shared/components/HeroCarousel";
 import { ProductGrid } from "@/shared/components/ProductGrid";
-import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { useFavorites } from "@/shared/components/favorites-provider";
 import { productsQueryOptions } from "@/shared/queries/productos";
 import Link from "next/link";
-import { Droplets, Heart, Instagram, Leaf, MapPin, Recycle, Star } from "lucide-react";
+import {
+  Camera,
+  Droplets,
+  Flower2,
+  Instagram,
+  LayoutGrid,
+  MapPin,
+  Rocket,
+  Ruler,
+  ShieldCheck,
+  Star,
+  Truck,
+  RefreshCw,
+  Recycle,
+  Leaf,
+  type LucideIcon,
+} from "lucide-react";
+import { WhatsAppIcon } from "@/shared/components/WhatsAppIcon";
 import { SiteFooter } from "@/shared/components/SiteFooter";
 import { whatsappNumber } from "@/shared/configs/whatsapp";
 
@@ -23,16 +39,6 @@ interface PageclientProps {
   }[];
 }
 
-function subscribePrefersReducedMotion(onChange: () => void) {
-  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-  mq.addEventListener("change", onChange);
-  return () => mq.removeEventListener("change", onChange);
-}
-
-function getPrefersReducedMotionSnapshot() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 interface RevealOnScrollProps {
   children: React.ReactNode;
   className?: string;
@@ -41,6 +47,11 @@ interface RevealOnScrollProps {
   revealOnMount?: boolean;
 }
 
+/**
+ * Los bloques bajo el pliegue se ocultan recién cuando el JS ya montó y comprobó que
+ * están fuera de pantalla; sin JS (o con JS lento) el contenido siempre es visible.
+ * prefers-reduced-motion se resuelve por CSS (globals.css).
+ */
 function RevealOnScroll({
   children,
   className = "",
@@ -49,38 +60,30 @@ function RevealOnScroll({
   revealOnMount = false,
 }: RevealOnScrollProps) {
   const ref = useRef<HTMLElement | null>(null);
-  const reducedMotion = useSyncExternalStore(
-    subscribePrefersReducedMotion,
-    getPrefersReducedMotionSnapshot,
-    () => false
-  );
-  const [seenByScroll, setSeenByScroll] = useState(false);
-  const isVisible = revealOnMount || reducedMotion || seenByScroll;
 
   useEffect(() => {
-    if (revealOnMount || reducedMotion) return;
-
+    if (revealOnMount) return;
     const element = ref.current;
     if (!element) return;
+    if (element.getBoundingClientRect().top < window.innerHeight * 0.9) return;
 
+    element.classList.add("reveal-on-scroll");
     const observer = new IntersectionObserver(
       (entries) => {
-        const [entry] = entries;
-        if (!entry?.isIntersecting) return;
-        setSeenByScroll(true);
-        observer.unobserve(entry.target);
+        if (!entries[0]?.isIntersecting) return;
+        element.classList.add("is-visible");
+        observer.disconnect();
       },
       { threshold: 0.18, rootMargin: "0px 0px -10% 0px" }
     );
-
     observer.observe(element);
     return () => observer.disconnect();
-  }, [revealOnMount, reducedMotion]);
+  }, [revealOnMount]);
 
   return (
     <Component
       ref={ref}
-      className={`${className} reveal-on-scroll ${isVisible ? "is-visible" : ""}`.trim()}
+      className={`${className}${revealOnMount ? " reveal-on-scroll is-visible" : ""}`.trim()}
       style={{ animationDelay: `${delayMs}ms` }}
     >
       {children}
@@ -124,6 +127,21 @@ function createdAtMs(p: Product): number {
   return Number.isFinite(t) ? t : 0;
 }
 
+const AGE_RANGES = ["2-6 años", "7-12 años", "13-16 años"] as const;
+
+const TRUST_ITEMS: { icon: LucideIcon; label: string; href: string }[] = [
+  { icon: Truck, label: "Envíos a todo el país", href: "/preguntas-frecuentes#envios" },
+  { icon: RefreshCw, label: "Cambios dentro de 5 días", href: "/preguntas-frecuentes#cambios" },
+  { icon: Ruler, label: "Medidas reales en cm", href: "/preguntas-frecuentes#prendas" },
+  { icon: ShieldCheck, label: "Inspección de 6 pasos", href: "/como-funciona-feni" },
+];
+
+const SHOP_CATEGORIES: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/ropa-ninas", label: "Ropa de niñas", icon: Flower2 },
+  { href: "/ropa-ninos", label: "Ropa de niños", icon: Rocket },
+  { href: "/productos", label: "Todo el catálogo", icon: LayoutGrid },
+];
+
 const Pageclient = ({ testimonials, initialProducts }: PageclientProps) => {
   const { favoriteIds } = useFavorites();
   const { data: products = [] } = useQuery({
@@ -146,17 +164,18 @@ const Pageclient = ({ testimonials, initialProducts }: PageclientProps) => {
     return [...products].sort((a, b) => createdAtMs(b) - createdAtMs(a)).slice(0, 4);
   }, [products]);
 
-  const productsByAge = useMemo(() => {
-    return products.filter((p) => ["2-6 años"].includes(p.ageRange)).slice(0, 4);
+  const [activeAge, setActiveAge] = useState<string>(AGE_RANGES[0]);
+  const productsByAgeRange = useMemo(() => {
+    const map: Record<string, Product[]> = {};
+    for (const range of AGE_RANGES) {
+      map[range] = products.filter((p) => p.ageRange === range).slice(0, 4);
+    }
+    return map;
   }, [products]);
-
-  const productsByAge36A = useMemo(() => {
-    return products.filter((p) => ["7-12 años"].includes(p.ageRange)).slice(0, 4);
-  }, [products]);
-
-  const productsByAge6A = useMemo(() => {
-    return products.filter((p) => ["13-16 años"].includes(p.ageRange)).slice(0, 4);
-  }, [products]);
+  const availableAges = AGE_RANGES.filter((r) => productsByAgeRange[r].length > 0);
+  const currentAge = availableAges.includes(activeAge as (typeof AGE_RANGES)[number])
+    ? activeAge
+    : availableAges[0];
 
   const favoriteProducts = products.filter((p) => favoriteIds.includes(String(p.id)) && !p.soldOut);
   const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
@@ -165,127 +184,180 @@ const Pageclient = ({ testimonials, initialProducts }: PageclientProps) => {
   return (
     <>
       <HeroCarousel />
-      <RevealOnScroll as="section" className="py-16 px-4 md:px-8" delayMs={0} revealOnMount>
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
-          <RevealOnScroll className="text-center space-y-3" delayMs={0} revealOnMount>
-            <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-              <Leaf className="h-8 w-8 text-primary" />
-            </div>
-            <h2 className="font-semibold text-lg">Sostenible</h2>
-            <p className="text-sm text-foreground">Dale una segunda vida a la ropa infantil</p>
-          </RevealOnScroll>
-          <RevealOnScroll className="text-center space-y-3" delayMs={80} revealOnMount>
-            <div className="mx-auto w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center">
-              <Recycle className="h-8 w-8 text-secondary" />
-            </div>
-            <h2 className="font-semibold text-lg">Calidad Garantizada</h2>
-            <p className="text-sm text-foreground">Todas las prendas están en excelente estado</p>
-          </RevealOnScroll>
-          <RevealOnScroll className="text-center space-y-3" delayMs={160} revealOnMount>
-            <div className="mx-auto w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center">
-              <Heart className="h-8 w-8 text-accent" />
-            </div>
-            <h2 className="font-semibold text-lg">Con Amor</h2>
-            <p className="text-sm text-foreground">Cada prenda tiene su propia historia</p>
-          </RevealOnScroll>
-        </div>
-      </RevealOnScroll>
-      <section aria-labelledby="home-categories" className="px-4 md:px-8 pb-4">
-        <div className="max-w-5xl mx-auto space-y-6">
+
+      <section aria-label="Por qué comprar en FENI" className="border-b bg-card">
+        <ul className="mx-auto grid max-w-5xl grid-cols-2 md:grid-cols-4">
+          {TRUST_ITEMS.map(({ icon: Icon, label, href }) => (
+            <li key={label}>
+              <Link
+                href={href}
+                className="flex h-full items-center justify-center gap-2 px-3 py-4 text-center text-sm font-medium text-foreground transition-colors hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              >
+                <Icon className="h-5 w-5 shrink-0 text-primary" aria-hidden />
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="home-categories" className="px-4 md:px-8 pt-10 pb-2">
+        <div className="max-w-5xl mx-auto space-y-5">
           <h2 id="home-categories" className="text-2xl md:text-3xl font-bold text-center">
             Comprá por categoría
           </h2>
-          <ul className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-            {[
-              { href: "/ropa-ninas", label: "Ropa de niñas", emoji: "👧" },
-              { href: "/ropa-ninos", label: "Ropa de niños", emoji: "👦" },
-              { href: "/ropa-infantil-avellaneda", label: "Ropa infantil en Avellaneda", emoji: "📍" },
-              { href: "/ropa-circular-avellaneda", label: "Ropa circular en Avellaneda", emoji: "♻️" },
-            ].map((c) => (
-              <li key={c.href}>
+          <ul className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+            {SHOP_CATEGORIES.map(({ href, label, icon: Icon }, i) => (
+              <li key={href} className={i === 2 ? "col-span-2 md:col-span-1" : ""}>
                 <Link
-                  href={c.href}
-                  className="flex h-full min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border-2 bg-card p-4 text-center font-semibold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  href={href}
+                  className="flex h-full min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border-2 bg-card p-4 text-center font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span aria-hidden className="text-2xl">
-                    {c.emoji}
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <Icon className="h-6 w-6" aria-hidden />
                   </span>
-                  {c.label}
+                  {label}
                 </Link>
               </li>
             ))}
           </ul>
         </div>
       </section>
-      <ProductGrid
-        title="📦 Recién Llegados"
-        products={recentlyArrivedProducts}
-        priorityImageCount={2}
-      />
-      <ProductGrid
-        title="🧒 Productos para 2-6 años"
-        products={productsByAge}
-        seeAllHref={buscarAgeRange("2-6 años")}
-      />
-      <ProductGrid
-        title="👦 Productos para 7-12 años"
-        products={productsByAge36A}
-        seeAllHref={buscarAgeRange("7-12 años")}
-      />
-      <ProductGrid
-        title="🎒 Productos para 13-16 años"
-        products={productsByAge6A}
-        seeAllHref={buscarAgeRange("13-16 años")}
-      />
-      <RevealOnScroll as="section" className="py-12 px-4 md:px-8" delayMs={120}>
-        <div className="max-w-4xl mx-auto bg-linear-to-r from-primary/10 via-info/10 to-secondary/10 rounded-3xl p-8 md:p-12 text-center space-y-4">
-          <Droplets className="h-10 w-10 text-foreground mx-auto" />
-          <h2 className="text-2xl font-bold text-foreground">Tu compra tiene impacto 🌍</h2>
-          <p className="text-foreground max-w-xl mx-auto">
-            La industria textil es la segunda más contaminante del mundo. Al elegir ropa circular,
-            cada prenda ahorra en promedio{" "}
-            <strong className="text-foreground">2.700 litros de agua</strong> y{" "}
-            <strong className="text-foreground">3,6 kg de CO₂</strong>.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4 pt-2">
-            <Badge variant="outline" className="text-sm px-4 py-2 rounded-full bg-card">
-              💧 2.700 L de agua por prenda
-            </Badge>
-            <Badge variant="outline" className="text-sm px-4 py-2 rounded-full bg-card">
-              🌱 3,6 kg de CO₂ evitados
-            </Badge>
-            <Badge variant="outline" className="text-sm px-4 py-2 rounded-full bg-card">
-              ♻️ Menos residuos textiles
-            </Badge>
-          </div>
-        </div>
-      </RevealOnScroll>
-      <ProductGrid title="✨ Productos Destacados" products={featuredProducts} />
-      <RevealOnScroll as="section" className="py-16 px-4 md:px-8 bg-muted/30" delayMs={140}>
-        <div className="max-w-5xl mx-auto">
-          <h2 className="text-3xl font-bold text-center mb-10">
-            Lo que dicen nuestras clientas 💬
-          </h2>
-          <div className="grid md:grid-cols-3 gap-6">
-            {testimonials.map((t, i) => (
-              <RevealOnScroll
-                key={i}
-                className="bg-card border rounded-2xl p-6 space-y-3"
-                delayMs={180 + i * 80}
-              >
-                <div className="flex gap-0.5">
-                  {Array.from({ length: t.rating }).map((_, j) => (
-                    <Star key={j} className="h-4 w-4 fill-secondary text-secondary" />
-                  ))}
+
+      {favoriteProducts.length >= 1 && (
+        <ProductGrid title="Mis favoritos" products={favoriteProducts} />
+      )}
+
+      <ProductGrid title="Recién llegados" products={recentlyArrivedProducts} priorityImageCount={2} />
+      <ProductGrid title="Destacados" products={featuredProducts} />
+
+      {availableAges.length > 0 && currentAge && (
+        <ProductGrid
+          title="Comprá por edad"
+          products={productsByAgeRange[currentAge]}
+          seeAllHref={buscarAgeRange(currentAge)}
+          controls={
+            <div role="group" aria-label="Rango de edad" className="flex flex-wrap gap-2">
+              {availableAges.map((range) => {
+                const selected = range === currentAge;
+                return (
+                  <button
+                    key={range}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setActiveAge(range)}
+                    className={`rounded-full border-2 px-5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      selected
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-card text-foreground hover:border-primary hover:text-primary"
+                    }`}
+                  >
+                    {range}
+                  </button>
+                );
+              })}
+            </div>
+          }
+        />
+      )}
+
+      <RevealOnScroll as="section" className="py-14 px-4 md:px-8" delayMs={0}>
+        <div className="max-w-5xl mx-auto space-y-8">
+          <h2 className="text-2xl md:text-3xl font-bold text-center">Por qué FENI es distinto</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                icon: ShieldCheck,
+                color: "bg-primary/10 text-primary",
+                title: "Revisamos cada prenda",
+                text: "Inspección de 6 pasos y higiene profesional. Rechazamos más del 40% de lo que recibimos.",
+              },
+              {
+                icon: Ruler,
+                color: "bg-info/10 text-info",
+                title: "Medidas reales",
+                text: "Medimos con cinta métrica y publicamos centímetros, no solo el talle de la etiqueta.",
+              },
+              {
+                icon: Camera,
+                color: "bg-accent/10 text-accent",
+                title: "Fotos sin filtros",
+                text: "Fotografiamos cada prenda y mostramos los detalles menores. Lo que ves es lo que llega.",
+              },
+            ].map(({ icon: Icon, color, title, text }) => (
+              <div key={title} className="rounded-2xl border bg-card p-6 text-center space-y-3">
+                <div className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${color}`}>
+                  <Icon className="h-7 w-7" aria-hidden />
                 </div>
-                <p className="text-foreground italic">&quot;{t.text}&quot;</p>
-                <p className="text-sm font-semibold text-foreground">— {t.name}</p>
-              </RevealOnScroll>
+                <h3 className="font-semibold text-lg">{title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{text}</p>
+              </div>
             ))}
           </div>
+          <p className="text-center text-sm">
+            <Link href="/como-funciona-feni" className="font-medium text-primary hover:underline">
+              Conocé cómo funciona FENI
+            </Link>
+            {" · "}
+            <Link href="/preguntas-frecuentes" className="font-medium text-primary hover:underline">
+              Preguntas frecuentes
+            </Link>
+          </p>
         </div>
       </RevealOnScroll>
-      <ProductGrid title="🔥 Favoritos de Mamá y Papá" products={trendingProducts} />
+
+      <RevealOnScroll as="section" className="py-12 px-4 md:px-8" delayMs={0}>
+        <div className="max-w-4xl mx-auto bg-linear-to-r from-primary/10 via-info/10 to-secondary/10 rounded-3xl p-8 md:p-12 text-center space-y-6">
+          <Droplets className="h-10 w-10 text-primary mx-auto" aria-hidden />
+          <h2 className="text-2xl font-bold text-foreground">Tu compra tiene impacto</h2>
+          <p className="text-foreground max-w-xl mx-auto">
+            La industria textil es una de las más contaminantes del mundo. Elegir ropa circular
+            alarga la vida de cada prenda.
+          </p>
+          <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[
+              { icon: Droplets, value: "2.700 L", label: "de agua ahorrados por prenda" },
+              { icon: Leaf, value: "3,6 kg", label: "de CO₂ evitados por prenda" },
+              { icon: Recycle, value: "Menos", label: "residuos textiles" },
+            ].map(({ icon: Icon, value, label }) => (
+              <div key={label} className="rounded-2xl bg-card p-4 border">
+                <Icon className="h-5 w-5 text-primary mx-auto mb-1" aria-hidden />
+                <dd className="text-2xl font-bold text-foreground">{value}</dd>
+                <dt className="text-xs text-muted-foreground">{label}</dt>
+              </div>
+            ))}
+          </dl>
+          <p className="text-xs text-muted-foreground">Valores promedio estimados.</p>
+        </div>
+      </RevealOnScroll>
+
+      <RevealOnScroll as="section" className="py-14 px-4 md:px-8 bg-muted/30" delayMs={0}>
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-2xl md:text-3xl font-bold text-center mb-10">
+            Lo que dicen quienes ya compraron
+          </h2>
+          <ul className="grid md:grid-cols-3 gap-6">
+            {testimonials.map((t, i) => (
+              <li key={i} className="bg-card border rounded-2xl p-6 space-y-3">
+                <div
+                  className="flex gap-0.5"
+                  role="img"
+                  aria-label={`${t.rating} de 5 estrellas`}
+                >
+                  {Array.from({ length: t.rating }).map((_, j) => (
+                    <Star key={j} className="h-4 w-4 fill-secondary text-secondary" aria-hidden />
+                  ))}
+                </div>
+                <blockquote className="text-foreground italic">&quot;{t.text}&quot;</blockquote>
+                <p className="text-sm font-semibold text-foreground">— {t.name}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </RevealOnScroll>
+
+      <ProductGrid title="Favoritos de mamá y papá" products={trendingProducts} />
+
       <section aria-labelledby="home-local" className="py-12 px-4 md:px-8">
         <div className="max-w-4xl mx-auto rounded-3xl border bg-card p-8 md:p-10 space-y-4">
           <div className="flex items-center gap-3">
@@ -307,26 +379,50 @@ const Pageclient = ({ testimonials, initialProducts }: PageclientProps) => {
             </Link>
             .
           </p>
+          <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <Button asChild className="rounded-full gap-2">
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+                <WhatsAppIcon className="h-4 w-4" />
+                Coordinar retiro por WhatsApp
+              </a>
+            </Button>
+            <Button asChild variant="outline" className="rounded-full">
+              <Link href="/preguntas-frecuentes#envios">Ver envíos y entregas</Link>
+            </Button>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            También podés mirar:{" "}
+            <Link href="/ropa-infantil-avellaneda" className="text-primary hover:underline">
+              ropa infantil en Avellaneda
+            </Link>
+            {" · "}
+            <Link href="/ropa-circular-avellaneda" className="text-primary hover:underline">
+              ropa circular en Avellaneda
+            </Link>
+          </p>
         </div>
       </section>
-      {favoriteProducts.length >= 1 && (
-        <ProductGrid title="❤️ Mis favoritos" products={favoriteProducts} />
-      )}
 
-      <RevealOnScroll as="section" className="py-16 px-4 md:px-8 text-center" delayMs={160}>
+      <RevealOnScroll as="section" className="py-14 px-4 md:px-8 text-center" delayMs={0}>
         <div className="max-w-md mx-auto space-y-4">
-          <Instagram className="h-10 w-10 text-foreground mx-auto" />
+          <Instagram className="h-10 w-10 text-foreground mx-auto" aria-hidden />
           <h2 className="text-2xl font-bold text-foreground">Seguinos en Instagram</h2>
           <p className="text-foreground text-sm">
-            Mirá las últimas prendas, tips de moda circular y más ✨
+            Mirá las últimas prendas, tips de moda circular y más.
           </p>
           <Button
+            asChild
             variant="outline"
             className="rounded-full gap-2 border-border text-foreground hover:bg-accent/10"
-            onClick={() => window.open("https://www.instagram.com/fenicircular/", "_blank")}
           >
-            <Instagram className="h-4 w-4" />
-            @fenicircular
+            <a
+              href="https://www.instagram.com/fenicircular/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Instagram className="h-4 w-4" aria-hidden />
+              @fenicircular
+            </a>
           </Button>
         </div>
       </RevealOnScroll>

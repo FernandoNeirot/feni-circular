@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Reportes generados y scripts de utilidad en CommonJS.
+    "coverage/**",
+    "scripts/**",
   ]),
 ]);
 
