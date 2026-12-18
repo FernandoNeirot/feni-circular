@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import FAQPageClient from "./page.client";
+import { faqSections } from "./faq-data";
 import { canonicalUrl, ogImageUrl, SITE_NAME } from "@/shared/configs/seo";
 
 export const metadata: Metadata = {
@@ -49,32 +50,13 @@ export default function FAQPage() {
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: [
-      {
+    mainEntity: faqSections.flatMap((section) =>
+      section.questions.map((faq) => ({
         "@type": "Question",
-        name: "¿Cómo compro en FENI?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: 'Elegí los productos, agregalos al carrito y hacé clic en "Pedir por WhatsApp" para coordinar pago y envío.',
-        },
-      },
-      {
-        "@type": "Question",
-        name: "¿Hacen envíos a todo el país?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Sí, enviamos a todo Argentina con correo según destino y peso.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "¿Las medidas son exactas?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Sí, medimos cada prenda sobre superficie plana y publicamos medidas reales en centímetros.",
-        },
-      },
-    ],
+        name: faq.q,
+        acceptedAnswer: { "@type": "Answer", text: faq.a },
+      }))
+    ),
   };
 
   return (
